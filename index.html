@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cryo Centrifuge</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-wrapper">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Main Menu Overlay -->
+    <div id="main-menu" class="overlay active" role="dialog" aria-label="Main Menu">
+      <div class="menu-backdrop-glow"></div>
+      <div class="menu-card">
+        <div class="eyebrow">SUB-ZERO ORBITAL ADVENTURE</div>
+        <h1 class="game-title">
+          <span class="title-cryo">CRYO</span>
+          <span class="title-centrifuge">CENTRIFUGE</span>
+        </h1>
+        <p class="menu-subtitle">Stabilize the frozen rings. Harvest Cryo Cores. Escape Absolute Zero.</p>
+
+        <div class="menu-buttons">
+          <button id="btn-start" class="btn btn-primary" type="button">
+            <span class="btn-glow"></span>
+            Start Game
+          </button>
+          <button id="btn-levels" class="btn btn-secondary" type="button">
+            Level Selection
+          </button>
+          <button id="btn-how" class="btn btn-secondary" type="button">
+            How to Play
+          </button>
+        </div>
+
+        <div class="menu-footer">
+          <span class="badge">3 Sectors</span>
+          <span class="badge">HTML5 Canvas</span>
+          <span id="best-score-badge" class="badge">Best: 0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level Selection Overlay -->
+    <div id="level-menu" class="overlay" role="dialog" aria-label="Level Selection">
+      <div class="panel-card">
+        <h2 class="panel-title">Level Selection</h2>
+        <p class="panel-subtitle">Choose a cryo centrifuge sector to begin.</p>
+
+        <div class="level-grid">
+          <button class="level-card" data-level="0" type="button">
+            <span class="level-num">SECTOR 01</span>
+            <span class="level-name">Frost Ring</span>
+            <span class="level-desc">Steady rotation. Collect 8 Cryo Cores.</span>
+            <span class="level-meta">Difficulty: Normal</span>
+          </button>
+
+          <button class="level-card" data-level="1" type="button">
+            <span class="level-num">SECTOR 02</span>
+            <span class="level-name">Cryo Vortex</span>
+            <span class="level-desc">Faster drift &amp; sweeping barriers. 12 Cores.</span>
+            <span class="level-meta">Difficulty: Hard</span>
+          </button>
+
+          <button class="level-card" data-level="2" type="button">
+            <span class="level-num">SECTOR 03</span>
+            <span class="level-name">Absolute Zero</span>
+            <span class="level-desc">Dual-ring surge &amp; thermal mines. 16 Cores.</span>
+            <span class="level-meta">Difficulty: Extreme</span>
+          </button>
+        </div>
+
+        <div class="panel-actions">
+          <button id="btn-levels-back" class="btn btn-secondary" type="button">Back to Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- How to Play Overlay -->
+    <div id="how-menu" class="overlay" role="dialog" aria-label="How to Play">
+      <div class="panel-card">
+        <h2 class="panel-title">How to Play</h2>
+        <p class="panel-subtitle">Master the centrifuge rails before the core destabilizes.</p>
+
+        <div class="instructions-grid">
+          <div class="instruction-item">
+            <div class="key-group">
+              <kbd>A</kbd> <kbd>D</kbd> <span>or</span> <kbd>&larr;</kbd> <kbd>&rarr;</kbd>
+            </div>
+            <p>Move counter-clockwise or clockwise along the active cryo rail.</p>
+          </div>
+          <div class="instruction-item">
+            <div class="key-group">
+              <kbd>W</kbd> <kbd>S</kbd> <span>or</span> <kbd>Space</kbd>
+            </div>
+            <p>Shift between the Inner, Middle, and Outer centrifuge rings to dodge hazards.</p>
+          </div>
+          <div class="instruction-item">
+            <div class="key-group">
+              <span class="legend-dot core"></span> <span>Cryo Cores</span>
+            </div>
+            <p>Collect glowing blue &amp; purple cores to charge the Warp Gate and earn points.</p>
+          </div>
+          <div class="instruction-item">
+            <div class="key-group">
+              <span class="legend-dot hazard"></span> <span>Thermal Hazards</span>
+            </div>
+            <p>Avoid red-orange thermal mines and ice barriers. You have 3 Integrity charges.</p>
+          </div>
+          <div class="instruction-item">
+            <div class="key-group">
+              <span class="legend-dot gate"></span> <span>Warp Gate</span>
+            </div>
+            <p>Once all required cores are collected, fly through the pulsing portal to clear the sector.</p>
+          </div>
+          <div class="instruction-item">
+            <div class="key-group">
+              <kbd>P</kbd> <span>or</span> <kbd>Esc</kbd>
+            </div>
+            <p>Pause the simulation at any time.</p>
+          </div>
+        </div>
+
+        <div class="panel-actions">
+          <button id="btn-how-start" class="btn btn-primary" type="button">Start Game</button>
+          <button id="btn-how-back" class="btn btn-secondary" type="button">Back to Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- In-Game HUD -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-group">
+        <div class="hud-pill">
+          <span class="hud-label">Sector</span>
+          <span id="hud-sector" class="hud-value">01</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">Cores</span>
+          <span id="hud-cores" class="hud-value">0 / 8</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">Score</span>
+          <span id="hud-score" class="hud-value">0</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <span id="hud-status" class="hud-status">COLLECT CRYO CORES</span>
+      </div>
+
+      <div class="hud-group">
+        <div class="hud-pill integrity-pill">
+          <span class="hud-label">Integrity</span>
+          <span id="hud-lives" class="hud-lives"></span>
+        </div>
+        <button id="btn-mute" class="icon-btn" type="button" title="Toggle Sound" aria-label="Toggle Sound">SFX: ON</button>
+        <button id="btn-pause" class="icon-btn" type="button" title="Pause" aria-label="Pause">Pause</button>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pause-menu" class="overlay" role="dialog" aria-label="Paused">
+      <div class="panel-card compact-card">
+        <h2 class="panel-title">Paused</h2>
+        <p class="panel-subtitle">Centrifuge rotation suspended.</p>
+        <div class="menu-buttons">
+          <button id="btn-resume" class="btn btn-primary" type="button">Resume</button>
+          <button id="btn-restart-pause" class="btn btn-secondary" type="button">Restart Sector</button>
+          <button id="btn-quit-pause" class="btn btn-secondary" type="button">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level Complete Overlay -->
+    <div id="victory-menu" class="overlay" role="dialog" aria-label="Sector Cleared">
+      <div class="panel-card compact-card">
+        <div class="eyebrow success-text">WARP GATE REACHED</div>
+        <h2 id="victory-title" class="panel-title">Sector Cleared</h2>
+        <p id="victory-stats" class="panel-subtitle">Score: 0 | Integrity Bonus: +0</p>
+        <div class="menu-buttons">
+          <button id="btn-next-level" class="btn btn-primary" type="button">Next Sector</button>
+          <button id="btn-victory-replay" class="btn btn-secondary" type="button">Replay Sector</button>
+          <button id="btn-victory-menu" class="btn btn-secondary" type="button">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="gameover-menu" class="overlay" role="dialog" aria-label="Game Over">
+      <div class="panel-card compact-card">
+        <div class="eyebrow danger-text">CORE BREACH</div>
+        <h2 class="panel-title">Game Over</h2>
+        <p id="gameover-stats" class="panel-subtitle">Score: 0 | Cores Collected: 0</p>
+        <div class="menu-buttons">
+          <button id="btn-retry" class="btn btn-primary" type="button">Retry Sector</button>
+          <button id="btn-gameover-levels" class="btn btn-secondary" type="button">Level Selection</button>
+          <button id="btn-gameover-menu" class="btn btn-secondary" type="button">Main Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
